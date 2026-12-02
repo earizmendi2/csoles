@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_pricelist_form_soles" model="ir.ui.view">
+        <field name="name">product.pricelist.form.soles</field>
+        <field name="model">product.pricelist</field>
+        <field name="inherit_id" ref="product.product_pricelist_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0" role="alert" invisible="not soles_dynamic">
+                    Esta lista usa el motor de precios Soles (niveles por categoría y excepciones del cliente).
+                    Sus reglas propias no se utilizan.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='currency_id']" position="after">
+                <field name="soles_dynamic"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

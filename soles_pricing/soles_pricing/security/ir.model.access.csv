@@ -1,0 +1,25 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_soles_brand_user,soles.brand user,model_soles_brand,base.group_user,1,0,0,0
+access_soles_brand_manager,soles.brand manager,model_soles_brand,group_soles_pricing_manager,1,1,1,1
+access_soles_level_user,soles.customer.level user,model_soles_customer_level,base.group_user,1,0,0,0
+access_soles_level_manager,soles.customer.level manager,model_soles_customer_level,group_soles_pricing_manager,1,1,1,1
+access_soles_level_rule_user,soles.level.rule user,model_soles_level_rule,base.group_user,1,0,0,0
+access_soles_level_rule_manager,soles.level.rule manager,model_soles_level_rule,group_soles_pricing_manager,1,1,1,1
+access_soles_partner_level_user,soles.partner.level user,model_soles_partner_level,base.group_user,1,0,0,0
+access_soles_partner_level_manager,soles.partner.level manager,model_soles_partner_level,group_soles_pricing_manager,1,1,1,1
+access_soles_exception_salesman,soles.partner.exception salesman,model_soles_partner_exception,sales_team.group_sale_salesman,1,0,0,0
+access_soles_exception_manager,soles.partner.exception manager,model_soles_partner_exception,group_soles_pricing_manager,1,1,1,1
+access_soles_approval_rule_user,soles.approval.rule user,model_soles_approval_rule,base.group_user,1,0,0,0
+access_soles_approval_rule_manager,soles.approval.rule manager,model_soles_approval_rule,group_soles_pricing_manager,1,1,1,1
+access_soles_approval_request_salesman,soles.approval.request salesman,model_soles_approval_request,sales_team.group_sale_salesman,1,0,0,0
+access_soles_approval_request_approver,soles.approval.request approver,model_soles_approval_request,group_soles_discount_approver,1,1,0,0
+access_soles_approval_request_manager,soles.approval.request manager,model_soles_approval_request,group_soles_pricing_manager,1,1,1,1
+access_soles_approval_request_line_salesman,soles.approval.request.line salesman,model_soles_approval_request_line,sales_team.group_sale_salesman,1,0,0,0
+access_soles_approval_request_line_manager,soles.approval.request.line manager,model_soles_approval_request_line,group_soles_pricing_manager,1,1,1,1
+access_soles_approval_step_salesman,soles.approval.step salesman,model_soles_approval_step,sales_team.group_sale_salesman,1,0,0,0
+access_soles_approval_step_approver,soles.approval.step approver,model_soles_approval_step,group_soles_discount_approver,1,1,0,0
+access_soles_approval_step_manager,soles.approval.step manager,model_soles_approval_step,group_soles_pricing_manager,1,1,1,1
+access_soles_discount_report_salesman,soles.discount.report salesman,model_soles_discount_report,sales_team.group_sale_salesman,1,0,0,0
+access_soles_conflict_wizard,soles.exception.conflict.wizard,model_soles_exception_conflict_wizard,group_soles_pricing_manager,1,1,1,1
+access_soles_conflict_wizard_line,soles.exception.conflict.wizard.line,model_soles_exception_conflict_wizard_line,group_soles_pricing_manager,1,1,1,1
+access_soles_decision_wizard,soles.approval.decision.wizard,model_soles_approval_decision_wizard,sales_team.group_sale_salesman,1,1,1,1

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_soles_level_rule_list_inline" model="ir.ui.view">
+        <field name="name">soles.level.rule.list.inline</field>
+        <field name="model">soles.level.rule</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="applies_on"/>
+                <field name="categ_id" required="applies_on == 'category'" readonly="applies_on != 'category'"/>
+                <field name="brand_id" required="applies_on == 'brand'" readonly="applies_on != 'brand'"/>
+                <field name="product_id" required="applies_on == 'product'" readonly="applies_on != 'product'"/>
+                <field name="discount_min"/>
+                <field name="discount_default"/>
+                <field name="discount_max"/>
+                <field name="discount_web"/>
+                <field name="date_start" optional="hide"/>
+                <field name="date_end" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_soles_customer_level_list" model="ir.ui.view">
+        <field name="name">soles.customer.level.list</field>
+        <field name="model">soles.customer.level</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="rule_count" string="# Reglas"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_soles_customer_level_form" model="ir.ui.view">
+        <field name="name">soles.customer.level.form</field>
+        <field name="model">soles.customer.level</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ej. Gold"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        Reglas de lo general a lo particular: <b>Todos → Categoría → Subcategoría → Marca → SKU</b>.
+                        Para cada producto se toma la regla más particular. Los porcentajes son sobre el precio de lista USD.
+                        El vendedor puede aplicar entre el mínimo y el máximo sin aprobación; por encima del máximo se pide aprobación.
+                    </div>
+                    <field name="rule_ids" context="{'tree_view_ref': 'soles_pricing.view_soles_level_rule_list_inline', 'list_view_ref': 'soles_pricing.view_soles_level_rule_list_inline'}"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_soles_customer_level" model="ir.actions.act_window">
+        <field name="name">Niveles de cliente</field>
+        <field name="res_model">soles.customer.level</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Crea tu primer nivel (ej. Gold, Silver, Bronze)</p>
+            <p>Cada nivel define rangos de descuento por categoría, marca o SKU.</p>
+        </field>
+    </record>
+
+    <record id="view_soles_level_rule_list" model="ir.ui.view">
+        <field name="name">soles.level.rule.list</field>
+        <field name="model">soles.level.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="level_id"/>
+                <field name="applies_on"/>
+                <field name="categ_id" required="applies_on == 'category'" readonly="applies_on != 'category'"/>
+                <field name="brand_id" required="applies_on == 'brand'" readonly="applies_on != 'brand'"/>
+                <field name="product_id" required="applies_on == 'product'" readonly="applies_on != 'product'"/>
+                <field name="discount_min"/>
+                <field name="discount_default"/>
+                <field name="discount_max"/>
+                <field name="discount_web"/>
+                <field name="date_start" optional="hide"/>
+                <field name="date_end" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_soles_level_rule_search" model="ir.ui.view">
+        <field name="name">soles.level.rule.search</field>
+        <field name="model">soles.level.rule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="level_id"/>
+                <field name="categ_id" filter_domain="[('categ_id', 'child_of', raw_value)]"/>
+                <field name="brand_id"/>
+                <field name="product_id"/>
+                <filter string="Archivadas" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Nivel" name="group_level" context="{'group_by': 'level_id'}"/>
+                    <filter string="Aplica a" name="group_applies" context="{'group_by': 'applies_on'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_soles_level_rule" model="ir.actions.act_window">
+        <field name="name">Reglas de nivel</field>
+        <field name="res_model">soles.level.rule</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_level': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_soles" model="ir.ui.view">
+        <field name="name">product.template.form.soles</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="soles_brand_id"/>
+                <field name="soles_currency_id" invisible="1"/>
+                <field name="soles_list_price" widget="monetary"
+                       options="{'currency_field': 'soles_currency_id'}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="product_template_search_soles" model="ir.ui.view">
+        <field name="name">product.template.search.soles</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="soles_brand_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='categ_id']" position="after">
+                <filter string="Marca" name="groupby_soles_brand" context="{'group_by': 'soles_brand_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
