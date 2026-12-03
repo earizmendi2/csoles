@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <function model="res.currency" name="write">
+        <value eval="[ref('base.USD')]"/>
+        <value eval="{'active': True}"/>
+    </function>
+    <data noupdate="1">
+        <record id="pricelist_soles_dynamic" model="product.pricelist">
+            <field name="name">Soles (USD) · Control de Precios</field>
+            <field name="currency_id" ref="base.USD"/>
+            <field name="soles_dynamic" eval="True"/>
+            <field name="selectable" eval="False"/>
+            <field name="sequence">1</field>
+        </record>
+
+        <record id="seq_soles_approval_request" model="ir.sequence">
+            <field name="name">Solicitud de aprobación de descuento</field>
+            <field name="code">soles.approval.request</field>
+            <field name="prefix">APD/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="param_soles_currency" model="ir.config_parameter">
+            <field name="key">soles_pricing.currency</field>
+            <field name="value">USD</field>
+        </record>
+        <record id="param_soles_auto_request" model="ir.config_parameter">
+            <field name="key">soles_pricing.auto_request_approval</field>
+            <field name="value">False</field>
+        </record>
+    </data>
+
+    <record id="mail_activity_soles_discount_result" model="mail.activity.type">
+        <field name="name">Resultado de aprobación de descuento</field>
+        <field name="icon">fa-check-circle</field>
+        <field name="res_model">sale.order</field>
+        <field name="delay_count">0</field>
+        <field name="sequence">6</field>
+    </record>
+
+    <record id="mail_activity_soles_discount_approval" model="mail.activity.type">
+        <field name="name">Aprobar descuento</field>
+        <field name="icon">fa-percent</field>
+        <field name="res_model">sale.order</field>
+        <field name="delay_count">0</field>
+        <field name="sequence">5</field>
+    </record>
+
+</odoo>
