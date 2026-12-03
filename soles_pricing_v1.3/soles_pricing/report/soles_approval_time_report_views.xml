@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Por solicitud -->
+    <record id="view_soles_approval_time_report_pivot" model="ir.ui.view">
+        <field name="name">soles.approval.time.report.pivot</field>
+        <field name="model">soles.approval.time.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Tiempos de aprobación" sample="1">
+                <field name="requester_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="duration_hours" type="measure"/>
+                <field name="request_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_soles_approval_time_report_graph" model="ir.ui.view">
+        <field name="name">soles.approval.time.report.graph</field>
+        <field name="model">soles.approval.time.report</field>
+        <field name="arch" type="xml">
+            <graph string="Tiempo promedio de aprobación" type="bar" sample="1">
+                <field name="requester_id"/>
+                <field name="duration_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_soles_approval_time_report_list" model="ir.ui.view">
+        <field name="name">soles.approval.time.report.list</field>
+        <field name="model">soles.approval.time.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date_sent"/>
+                <field name="request_id"/>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="requester_id" widget="many2one_avatar_user"/>
+                <field name="round_number"/>
+                <field name="max_excess"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'" decoration-warning="state == 'pending'"/>
+                <field name="final_approver_id" widget="many2one_avatar_user"/>
+                <field name="date_decided"/>
+                <field name="duration_hours"/>
+                <field name="duration_work_hours"/>
+                <field name="cycle_hours" optional="show"/>
+                <field name="cycle_work_hours" optional="show"/>
+                <field name="reassign_count" optional="hide"/>
+                <field name="timed_out" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_soles_approval_time_report_search" model="ir.ui.view">
+        <field name="name">soles.approval.time.report.search</field>
+        <field name="model">soles.approval.time.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="requester_id"/>
+                <field name="final_approver_id"/>
+                <field name="partner_id"/>
+                <field name="team_id"/>
+                <filter string="Aprobadas" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rechazadas" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter string="Pendientes" name="filter_pending" domain="[('state', '=', 'pending')]"/>
+                <separator/>
+                <filter string="Venció algún paso" name="filter_timeout" domain="[('timed_out', '=', True)]"/>
+                <filter string="Reenviadas (2a ronda o más)" name="filter_rounds" domain="[('round_number', '>', 1)]"/>
+                <separator/>
+                <filter string="Fecha de envío" name="filter_date" date="date_sent"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Vendedor" name="group_requester" context="{'group_by': 'requester_id'}"/>
+                    <filter string="Equipo de ventas" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Decidió" name="group_approver" context="{'group_by': 'final_approver_id'}"/>
+                    <filter string="Resultado" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Cliente" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Mes" name="group_month" context="{'group_by': 'date_sent:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_soles_approval_time_report" model="ir.actions.act_window">
+        <field name="name">Tiempos de aprobación por solicitud</field>
+        <field name="res_model">soles.approval.time.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{}</field>
+    </record>
+    <record id="server_action_soles_approval_time_report" model="ir.actions.server">
+        <field name="name">Tiempos por solicitud</field>
+        <field name="model_id" ref="model_soles_approval_time_report"/>
+        <field name="state">code</field>
+        <field name="code">action = env['soles.approval.time.actions'].action_open('soles.approval.time.report')</field>
+    </record>
+
+    <!-- Por aprobador / paso -->
+    <record id="view_soles_approval_step_time_report_pivot" model="ir.ui.view">
+        <field name="name">soles.approval.step.time.report.pivot</field>
+        <field name="model">soles.approval.step.time.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Tiempos por aprobador" sample="1">
+                <field name="approver_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="duration_hours" type="measure"/>
+                <field name="step_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_soles_approval_step_time_report_graph" model="ir.ui.view">
+        <field name="name">soles.approval.step.time.report.graph</field>
+        <field name="model">soles.approval.step.time.report</field>
+        <field name="arch" type="xml">
+            <graph string="Tiempo promedio por aprobador" type="bar" sample="1">
+                <field name="approver_id"/>
+                <field name="duration_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_soles_approval_step_time_report_list" model="ir.ui.view">
+        <field name="name">soles.approval.step.time.report.list</field>
+        <field name="model">soles.approval.step.time.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date_start"/>
+                <field name="request_id"/>
+                <field name="order_id"/>
+                <field name="requester_id" widget="many2one_avatar_user"/>
+                <field name="step_name"/>
+                <field name="approval_team_id" optional="show"/>
+                <field name="approver_id" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge"/>
+                <field name="decided_date"/>
+                <field name="duration_hours"/>
+                <field name="duration_work_hours"/>
+                <field name="reassign_count" optional="show"/>
+                <field name="timed_out" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_soles_approval_step_time_report_search" model="ir.ui.view">
+        <field name="name">soles.approval.step.time.report.search</field>
+        <field name="model">soles.approval.step.time.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="approver_id"/>
+                <field name="requester_id"/>
+                <field name="approval_team_id"/>
+                <field name="rule_id"/>
+                <filter string="Aprobados" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rechazados" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
+                <filter string="En curso" name="filter_current" domain="[('state', '=', 'current')]"/>
+                <separator/>
+                <filter string="Vencidos" name="filter_timeout" domain="[('timed_out', '=', True)]"/>
+                <filter string="Fecha" name="filter_date" date="date_start"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Aprobador" name="group_approver" context="{'group_by': 'approver_id'}"/>
+                    <filter string="Equipo de aprobación" name="group_team" context="{'group_by': 'approval_team_id'}"/>
+                    <filter string="Paso de matriz" name="group_rule" context="{'group_by': 'rule_id'}"/>
+                    <filter string="Vendedor" name="group_requester" context="{'group_by': 'requester_id'}"/>
+                    <filter string="Mes" name="group_month" context="{'group_by': 'date_start:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_soles_approval_step_time_report" model="ir.actions.act_window">
+        <field name="name">Tiempos de aprobación por aprobador</field>
+        <field name="res_model">soles.approval.step.time.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{}</field>
+    </record>
+    <record id="server_action_soles_approval_step_time_report" model="ir.actions.server">
+        <field name="name">Tiempos por aprobador</field>
+        <field name="model_id" ref="model_soles_approval_step_time_report"/>
+        <field name="state">code</field>
+        <field name="code">action = env['soles.approval.time.actions'].action_open('soles.approval.step.time.report')</field>
+    </record>
+</odoo>

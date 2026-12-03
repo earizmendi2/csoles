@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_soles_field_migration_wizard_form" model="ir.ui.view">
+        <field name="name">soles.field.migration.wizard.form</field>
+        <field name="model">soles.field.migration.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Migrar datos de un campo existente">
+                <field name="result" invisible="not result" readonly="1"/>
+                <div invisible="result">
+                    <p class="text-muted">
+                        Copia los valores de un campo que ya existe en productos (por ejemplo un campo de Studio)
+                        al campo propio de Control de Precios. Se crean los valores que falten y a partir de ahí
+                        el módulo usa su campo para reglas, excepciones y reportes.
+                    </p>
+                    <group>
+                        <group>
+                            <field name="target" widget="radio"/>
+                            <field name="source_field_id" options="{'no_create': True}"/>
+                            <field name="source_type"/>
+                            <field name="category_parent_id" invisible="target != 'category'"/>
+                        </group>
+                        <group>
+                            <field name="create_missing"/>
+                            <field name="overwrite"/>
+                            <field name="include_archived"/>
+                        </group>
+                    </group>
+                    <separator string="Vista previa"/>
+                    <field name="preview" readonly="1"/>
+                </div>
+                <footer>
+                    <button name="action_migrate" type="object" string="Migrar" class="btn-primary"
+                            invisible="result" confirm="Se actualizarán los productos con los valores del campo seleccionado. ¿Continuar?"/>
+                    <button special="cancel" string="Cerrar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_soles_field_migration_wizard" model="ir.actions.act_window">
+        <field name="name">Migrar datos de campos existentes</field>
+        <field name="res_model">soles.field.migration.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
