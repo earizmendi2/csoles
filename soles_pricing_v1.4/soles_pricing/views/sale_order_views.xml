@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_soles" model="ir.ui.view">
+        <field name="name">sale.order.form.soles</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="soles_active" invisible="1"/>
+                <field name="soles_blocked" invisible="1"/>
+                <field name="soles_can_decide" invisible="1"/>
+                <field name="soles_requires_approval" invisible="1"/>
+                <button name="action_soles_approve" type="object" string="Aprobar descuento"
+                        class="btn-primary" invisible="not soles_can_decide"/>
+                <button name="action_soles_reject" type="object" string="Rechazar descuento"
+                        invisible="not soles_can_decide"/>
+                <button name="action_soles_request_approval" type="object" string="Solicitar aprobación"
+                        class="btn-primary" invisible="soles_approval_state != 'required'"/>
+                <button name="action_soles_reset_discounts" type="object" string="Descuentos sugeridos"
+                        invisible="not soles_active or state not in ('draft', 'sent')"
+                        confirm="Todas las líneas regresarán al descuento sugerido de su nivel o excepción. ¿Continuar?"/>
+            </xpath>
+            <xpath expr="//header/button[@id='send_by_email_primary']" position="attributes">
+                <attribute name="invisible" add="soles_blocked" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@id='action_confirm']" position="attributes">
+                <attribute name="invisible" add="soles_blocked" separator=" or "/>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not soles_blocked or soles_approval_state != 'pending'">
+                    <strong>Pendiente de aprobación de descuento.</strong>&#160;
+                    <span invisible="soles_out_count &lt; 2"><field name="soles_out_count" class="oe_inline" readonly="1"/> líneas exceden su tope; la mayor </span>
+                    <span invisible="soles_out_count &gt; 1">La línea </span>
+                    pide <b><field name="soles_worst_requested" class="oe_inline" readonly="1"/>%</b>
+                    con tope de <b><field name="soles_worst_max" class="oe_inline" readonly="1"/>%</b>
+                    (+<field name="soles_max_excess" class="oe_inline" readonly="1"/> puntos).
+                    Puedes guardar cambios, pero no enviar, imprimir ni confirmar hasta que se apruebe.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="not soles_blocked or soles_approval_state != 'rejected'">
+                    <strong>Descuento rechazado.</strong> Ajusta los descuentos para volver a solicitar aprobación.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="not soles_blocked or soles_approval_state != 'required'">
+                    <strong>Descuento fuera de rango.</strong>&#160;
+                    <span invisible="soles_out_count &lt; 2"><field name="soles_out_count" class="oe_inline" readonly="1"/> líneas exceden su tope; la mayor </span>
+                    <span invisible="soles_out_count &gt; 1">La línea </span>
+                    pide <b><field name="soles_worst_requested" class="oe_inline" readonly="1"/>%</b>
+                    con tope de <b><field name="soles_worst_max" class="oe_inline" readonly="1"/>%</b>
+                    (+<field name="soles_max_excess" class="oe_inline" readonly="1"/> puntos).
+                    Presiona <b>Solicitar aprobación</b> para enviarla, o ajusta los descuentos.
+                </div>
+                <div class="alert alert-success mb-0" role="alert"
+                     invisible="soles_blocked or soles_approval_state != 'approved'">
+                    Descuentos aprobados. La cotización está liberada.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list" position="attributes">
+                <attribute name="decoration-danger">soles_out_of_range</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="readonly" add="soles_price_locked" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="attributes">
+                <attribute name="readonly">soles_price_locked</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/form//field[@name='price_unit']" position="after">
+                <field name="soles_price_locked" invisible="1"/>
+                <field name="soles_active" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="before">
+                <field name="soles_price_locked" column_invisible="1"/>
+                <field name="soles_authorized_by_id" optional="hide" invisible="not soles_authorized_by_id"/>
+                <field name="soles_active" column_invisible="1"/>
+                <field name="soles_out_of_range" column_invisible="1"/>
+                <!-- Campos técnicos: viajan con la pantalla para calcular rango y rojo antes de guardar -->
+                <field name="soles_source" column_invisible="1"/>
+                <field name="soles_base_price" column_invisible="1"/>
+                <field name="soles_discount_default" column_invisible="1"/>
+                <field name="soles_discount_min" column_invisible="1"/>
+                <field name="soles_discount_max" column_invisible="1"/>
+                <field name="soles_max_equiv_discount" column_invisible="1"/>
+                <field name="soles_approved_equiv" column_invisible="1"/>
+                <field name="soles_frozen" column_invisible="1"/>
+                <field name="soles_level_id" column_invisible="1"/>
+                <field name="soles_level_rule_id" column_invisible="1"/>
+                <field name="soles_exception_id" column_invisible="1"/>
+                <field name="soles_list_price" optional="show" invisible="not soles_active"/>
+                <field name="soles_source_label" optional="show" invisible="not soles_active"/>
+                <field name="soles_range_display" optional="show" invisible="not soles_active"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='discount']" position="after">
+                <field name="soles_equiv_discount" string="Desc. real %" optional="show"
+                       invisible="not soles_active"
+                       decoration-danger="soles_out_of_range"/>
+                <field name="soles_manual_discount" column_invisible="1"/>
+                <field name="soles_manual_product_id" column_invisible="1"/>
+            </xpath>
+            <xpath expr="//page[@name='other_information']" position="after">
+                <page string="Aprobación de descuento" name="soles_approval"
+                      invisible="not soles_request_ids">
+                    <group>
+                        <field name="soles_approval_state"/>
+                        <field name="soles_current_request_id"/>
+                    </group>
+                    <field name="soles_request_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="create_date" string="Fecha"/>
+                            <field name="max_excess"/>
+                            <field name="current_approver_ids" widget="many2many_avatar_user"/>
+                            <field name="decision_comment"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_list_soles" model="ir.ui.view">
+        <field name="name">sale.order.list.soles</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="soles_approval_state" optional="show" widget="badge"
+                       decoration-warning="soles_approval_state == 'pending'"
+                       decoration-danger="soles_approval_state == 'rejected'"
+                       decoration-success="soles_approval_state == 'approved'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sales_order_filter_soles" model="ir.ui.view">
+        <field name="name">sale.order.search.soles</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                <filter string="Pendientes de aprobación de descuento" name="soles_pending"
+                        domain="[('soles_approval_state', '=', 'pending')]"/>
+                <filter string="Mis solicitudes de descuento" name="soles_my_requests"
+                        domain="['|', ('soles_request_ids.requester_id', '=', uid), ('soles_request_ids.requested_by_id', '=', uid)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
