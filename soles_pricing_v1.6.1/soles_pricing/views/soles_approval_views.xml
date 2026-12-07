@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_soles_approval_rule" model="ir.actions.act_window">
+        <field name="name">Matriz de aprobación</field>
+        <field name="res_model">soles.approval.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_soles_approval_request_list" model="ir.ui.view">
+        <field name="name">soles.approval.request.list</field>
+        <field name="model">soles.approval.request</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'pending'" decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="create_date" string="Fecha"/>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="requester_id" widget="many2one_avatar_user"/>
+                <field name="team_id" optional="hide"/>
+                <field name="max_excess"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_total"/>
+                <field name="current_approver_ids" widget="many2many_avatar_user"/>
+                <field name="duration_hours" optional="hide"/>
+                <field name="duration_work_hours" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'" decoration-warning="state == 'pending'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_soles_approval_request_form" model="ir.ui.view">
+        <field name="name">soles.approval.request.form</field>
+        <field name="model">soles.approval.request</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_open_decision" type="object" string="Aprobar / rechazar" class="btn-primary"
+                            context="{'soles_decision': 'approve'}" invisible="not can_decide"/>
+                    <button name="action_open_reassign" type="object" string="Reasignar"
+                            invisible="not can_reassign"/>
+                    <field name="can_reassign" invisible="1"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="order_id"/>
+                            <field name="partner_id"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_total"/>
+                        </group>
+                        <group>
+                            <field name="requester_id" widget="many2one_avatar_user"/>
+                            <field name="team_id"/>
+                            <field name="max_excess"/>
+                            <field name="current_step_id"/>
+                            <field name="current_approver_ids" widget="many2many_avatar_user"/>
+                            <field name="round_number"/>
+                            <field name="can_decide" invisible="1"/>
+                            <field name="decision_comment" invisible="not decision_comment"/>
+                            <field name="requested_by_id" widget="many2one_avatar_user"/>
+                            <field name="justification" invisible="not justification"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Líneas fuera de rango">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="source_label"/>
+                                    <field name="level_id"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="list_price"/>
+                                    <field name="max_equiv_discount"/>
+                                    <field name="requested_equiv_discount"/>
+                                    <field name="excess" decoration-danger="excess &gt; 0"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Pasos de aprobación">
+                            <field name="step_ids">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="name"/>
+                                    <field name="description"/>
+                                    <field name="approver_ids" widget="many2many_avatar_user"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'approved'"
+                                           decoration-danger="state == 'rejected'" decoration-info="state == 'current'"/>
+                                    <field name="date_start"/>
+                                    <field name="deadline" optional="show"/>
+                                    <field name="decided_by_id"/>
+                                    <field name="decided_date"/>
+                                    <field name="duration_hours" optional="show"/>
+                                    <field name="duration_work_hours" optional="show"/>
+                                    <field name="reassign_count" optional="hide"/>
+                                    <field name="timed_out" optional="hide"/>
+                                    <field name="comment"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Tiempos">
+                            <group>
+                                <group>
+                                    <field name="date_sent"/>
+                                    <field name="date_decided"/>
+                                    <field name="duration_hours"/>
+                                    <field name="duration_work_hours"/>
+                                </group>
+                                <group>
+                                    <field name="cycle_hours"/>
+                                    <field name="cycle_work_hours"/>
+                                    <field name="reassign_count"/>
+                                    <field name="timed_out"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_soles_approval_request_search" model="ir.ui.view">
+        <field name="name">soles.approval.request.search</field>
+        <field name="model">soles.approval.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="partner_id"/>
+                <field name="requester_id"/>
+                <filter string="Pendientes" name="filter_pending" domain="[('state', '=', 'pending')]"/>
+                <filter string="Mis solicitudes" name="filter_my_requests"
+                        domain="['|', ('requester_id', '=', uid), ('requested_by_id', '=', uid)]"/>
+                <filter string="Por aprobar por mí" name="filter_mine"
+                        domain="[('state', '=', 'pending'), ('step_ids', 'any', [('state', '=', 'current'), ('approver_ids', 'in', uid)])]"/>
+                <group expand="0" string="Agrupar por">
+                    <filter string="Vendedor" name="group_requester" context="{'group_by': 'requester_id'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_soles_approval_request" model="ir.actions.act_window">
+        <field name="name">Aprobaciones de descuento</field>
+        <field name="res_model">soles.approval.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_pending': 1}</field>
+    </record>
+
+    <record id="action_soles_my_approval_requests" model="ir.actions.act_window">
+        <field name="name">Mis solicitudes de descuento</field>
+        <field name="res_model">soles.approval.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">['|', ('requester_id', '=', uid), ('requested_by_id', '=', uid)]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aún no has enviado descuentos a aprobación</p>
+        </field>
+    </record>
+</odoo>
