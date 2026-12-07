@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Solo visible para usuarios con permisos de Control de Precios -->
+    <menuitem id="menu_soles_pricing_root" name="Control de Precios" parent="sale.sale_menu_root" sequence="35"
+              groups="soles_pricing.group_soles_pricing_user"/>
+
+    <menuitem id="menu_soles_operations" name="Operación" parent="menu_soles_pricing_root" sequence="10"/>
+    <menuitem id="menu_soles_exceptions" name="Excepciones de clientes" parent="menu_soles_operations"
+              action="action_soles_partner_exception" sequence="10"/>
+    <menuitem id="menu_soles_approval_requests" name="Aprobaciones de descuento" parent="menu_soles_operations"
+              action="action_soles_approval_request" sequence="20"/>
+
+    <menuitem id="menu_soles_reporting" name="Reportes" parent="menu_soles_pricing_root" sequence="20"/>
+    <menuitem id="menu_soles_discount_by_seller" name="Concentrado por vendedor" parent="menu_soles_reporting"
+              action="action_soles_discount_report" sequence="10"/>
+    <menuitem id="menu_soles_approval_times" name="Tiempos de aprobación por solicitud" parent="menu_soles_reporting"
+              action="server_action_soles_approval_time_report" sequence="20"/>
+    <menuitem id="menu_soles_approval_step_times" name="Tiempos de aprobación por aprobador" parent="menu_soles_reporting"
+              action="server_action_soles_approval_step_time_report" sequence="30"/>
+
+    <menuitem id="menu_soles_config" name="Configuración" parent="menu_soles_pricing_root" sequence="30"/>
+    <menuitem id="menu_soles_levels" name="Niveles de cliente" parent="menu_soles_config"
+              action="action_soles_customer_level" sequence="10"/>
+    <menuitem id="menu_soles_level_rules" name="Reglas de nivel" parent="menu_soles_config"
+              action="action_soles_level_rule" sequence="20"/>
+    <menuitem id="menu_soles_brands" name="Marcas" parent="menu_soles_config"
+              action="action_soles_brand" sequence="30"/>
+    <menuitem id="menu_soles_product_types" name="Tipos de producto" parent="menu_soles_config"
+              action="action_soles_product_type" sequence="40"/>
+    <menuitem id="menu_soles_approval_rules" name="Matriz de aprobación" parent="menu_soles_config"
+              action="action_soles_approval_rule" sequence="50"
+              groups="soles_pricing.group_soles_pricing_manager"/>
+    <menuitem id="menu_soles_approval_teams" name="Equipos de aprobación" parent="menu_soles_config"
+              action="action_soles_approval_team" sequence="55"
+              groups="soles_pricing.group_soles_discount_approver"/>
+    <menuitem id="menu_soles_initial_level" name="Asignar nivel inicial" parent="menu_soles_config"
+              action="action_soles_initial_level_wizard" sequence="35"
+              groups="soles_pricing.group_soles_pricing_manager"/>
+    <menuitem id="menu_soles_level_jobs" name="Historial de asignaciones de nivel" parent="menu_soles_config"
+              action="action_soles_level_assignment_job" sequence="36"
+              groups="soles_pricing.group_soles_pricing_manager"/>
+    <menuitem id="menu_soles_migration" name="Migrar datos de campos existentes" parent="menu_soles_config"
+              action="action_soles_field_migration_wizard" sequence="60"
+              groups="soles_pricing.group_soles_pricing_manager"/>
+    <menuitem id="menu_soles_migration_jobs" name="Historial de migraciones" parent="menu_soles_config"
+              action="action_soles_field_migration_job" sequence="65"
+              groups="soles_pricing.group_soles_pricing_manager"/>
+    <menuitem id="menu_soles_settings" name="Ajustes" parent="menu_soles_config"
+              action="action_soles_pricing_settings" sequence="70"
+              groups="soles_pricing.group_soles_pricing_manager"/>
+
+    <!-- Para todos los vendedores: sus propias solicitudes -->
+    <menuitem id="menu_soles_my_requests" name="Mis solicitudes de descuento" parent="sale.sale_order_menu"
+              action="action_soles_my_approval_requests" sequence="40"
+              groups="sales_team.group_sale_salesman"/>
+</odoo>
