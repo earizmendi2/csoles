@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_soles_approval_send_wizard_form" model="ir.ui.view">
+        <field name="name">soles.approval.send.wizard.form</field>
+        <field name="model">soles.approval.send.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Enviar descuento a aprobación">
+                <field name="order_id" invisible="1"/>
+                <field name="summary" readonly="1"/>
+                <group>
+                    <field name="justification" placeholder="Ej. Proyecto de 500 kW, competencia con precio menor..."/>
+                </group>
+                <footer>
+                    <button name="action_send" type="object" string="Enviar a aprobación" class="btn-primary"/>
+                    <button special="cancel" string="Cancelar y ajustar descuentos"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

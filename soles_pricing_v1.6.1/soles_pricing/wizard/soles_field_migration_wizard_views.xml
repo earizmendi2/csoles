@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_soles_field_migration_wizard_form" model="ir.ui.view">
+        <field name="name">soles.field.migration.wizard.form</field>
+        <field name="model">soles.field.migration.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Migrar datos de un campo existente">
+                <p class="text-muted">
+                    Copia los valores de un campo que ya existe en productos (por ejemplo un campo de Studio)
+                    al campo propio de Control de Precios. Se crean los valores que falten y a partir de ahí
+                    el módulo usa su campo para reglas, excepciones y reportes. La migración corre en segundo
+                    plano por lotes; te llegará un aviso al terminar.
+                </p>
+                <group>
+                    <group>
+                        <field name="target" widget="radio"/>
+                        <field name="source"/>
+                        <field name="source_type"/>
+                        <field name="category_parent_id" invisible="target != 'category'"/>
+                    </group>
+                    <group>
+                        <field name="create_missing"/>
+                        <field name="overwrite"/>
+                        <field name="include_archived"/>
+                    </group>
+                </group>
+                <separator string="Vista previa (15 valores más usados)"/>
+                <field name="preview" readonly="1"/>
+                <footer>
+                    <button name="action_migrate" type="object" string="Iniciar migración" class="btn-primary"
+                            confirm="Se actualizarán los productos con los valores del campo seleccionado. ¿Continuar?"/>
+                    <button special="cancel" string="Cerrar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_soles_field_migration_wizard" model="ir.actions.act_window">
+        <field name="name">Migrar datos de campos existentes</field>
+        <field name="res_model">soles.field.migration.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_soles_field_migration_job_list" model="ir.ui.view">
+        <field name="name">soles.field.migration.job.list</field>
+        <field name="model">soles.field.migration.job</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="state == 'failed'" decoration-info="state in ('queued', 'running')">
+                <field name="create_date" string="Fecha"/>
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="updated"/>
+                <field name="created"/>
+                <field name="skipped"/>
+                <field name="missing"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-danger="state == 'failed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_soles_field_migration_job_form" model="ir.ui.view">
+        <field name="name">soles.field.migration.job.form</field>
+        <field name="model">soles.field.migration.job</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_retry" type="object" string="Reintentar" class="btn-primary"
+                            invisible="state != 'failed'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-info" role="alert" invisible="state not in ('queued', 'running')">
+                        La migración se está procesando en segundo plano. Puedes cerrar esta pantalla;
+                        recibirás un aviso al terminar. Recarga para ver el avance.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="target"/>
+                            <field name="source"/>
+                            <field name="user_id"/>
+                            <field name="progress" widget="progressbar"/>
+                        </group>
+                        <group>
+                            <field name="total"/>
+                            <field name="processed"/>
+                            <field name="updated"/>
+                            <field name="created"/>
+                            <field name="skipped"/>
+                            <field name="missing"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                    </group>
+                    <field name="error" invisible="not error" readonly="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_soles_field_migration_job" model="ir.actions.act_window">
+        <field name="name">Historial de migraciones</field>
+        <field name="res_model">soles.field.migration.job</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
