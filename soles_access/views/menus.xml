@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="Accesos Soles" sequence="90" groups="soles_access.group_access_manager"
+              web_icon="soles_access,static/description/icon.png"/>
+    <menuitem id="menu_users" name="Usuarios" parent="menu_root" action="action_access_users" sequence="10"/>
+    <menuitem id="menu_roles" name="Roles" parent="menu_root" action="action_access_role" sequence="20"/>
+    <menuitem id="menu_screens" name="Pantallas" parent="menu_root" action="action_access_screen" sequence="25"/>
+    <menuitem id="menu_simulate" name="Simular pendientes" parent="menu_root" action="action_access_preview_all" sequence="30"/>
+    <menuitem id="menu_assignments" name="Temporales" parent="menu_root" action="action_access_assignment" sequence="40"/>
+    <menuitem id="menu_review" name="Revisión" parent="menu_root" sequence="50"/>
+    <menuitem id="menu_log" name="Bitácora" parent="menu_review" action="action_access_log" sequence="10"/>
+    <menuitem id="menu_suggestion" name="Permisos sin uso" parent="menu_review" action="action_access_suggestion" sequence="20"/>
+    <menuitem id="menu_snapshot" name="Respaldos" parent="menu_review" action="action_access_snapshot" sequence="30"/>
+    <menuitem id="menu_config" name="Configuración" parent="menu_root" sequence="60"/>
+    <menuitem id="menu_operation" name="Candados" parent="menu_config" action="action_access_operation" sequence="10"/>
+    <menuitem id="menu_conflict" name="Funciones incompatibles" parent="menu_config" action="action_access_conflict" sequence="20"/>
+</odoo>

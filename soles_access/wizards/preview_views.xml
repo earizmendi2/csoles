@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_preview_form" model="ir.ui.view">
+        <field name="name">soles.access.preview.form</field>
+        <field name="model">soles.access.preview</field>
+        <field name="arch" type="xml">
+            <form string="Simulación de accesos" create="0">
+                <header>
+                    <button name="action_apply" type="object" class="oe_highlight" string="Aplicar a los marcados"
+                            invisible="not ready_count"
+                            confirm="Se reemplazarán los permisos de los usuarios marcados. Se guarda un respaldo de cada uno. ¿Continuar?"/>
+                    <button name="action_select_all" type="object" string="Marcar todos"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Todavía no se ha cambiado nada. Abre cada usuario para ver qué gana, qué pierde y los avisos.
+                    </div>
+                    <group>
+                        <group><field name="ready_count"/></group>
+                        <group><field name="warning_count"/></group>
+                    </group>
+                    <field name="line_ids">
+                        <list create="0" delete="0" decoration-warning="has_warning">
+                            <field name="selected" widget="boolean_toggle"/>
+                            <field name="user_id"/>
+                            <field name="job"/>
+                            <field name="role_id"/>
+                            <field name="extra_names" optional="show"/>
+                            <field name="gained_count"/>
+                            <field name="lost_count"/>
+                            <field name="has_warning"/>
+                        </list>
+                        <form string="Usuario">
+                            <group>
+                                <group>
+                                    <field name="user_id"/>
+                                    <field name="job"/>
+                                </group>
+                                <group>
+                                    <field name="role_id" options="{'no_create': True}"/>
+                                    <field name="extra_names"/>
+                                    <field name="selected"/>
+                                </group>
+                            </group>
+                            <div class="alert alert-warning" role="alert" invisible="not has_warning">
+                                <strong>Revisar antes de aplicar</strong>
+                                <field name="warning_html" nolabel="1"/>
+                            </div>
+                            <notebook>
+                                <page string="Qué cambia"><field name="access_html"/></page>
+                                <page string="Qué no verá"><field name="screen_html"/></page>
+                                <page string="Acciones críticas"><field name="operations_html"/></page>
+                                <page string="Permisos que pierde"><field name="lost_html"/></page>
+                                <page string="Permisos que gana"><field name="gained_html"/></page>
+                            </notebook>
+                        </form>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_access_preview_all" model="ir.actions.server">
+        <field name="name">Simular a todos los que faltan</field>
+        <field name="model_id" ref="model_soles_access_preview"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_all()</field>
+    </record>
+</odoo>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_access" model="ir.module.category">
+        <field name="name">Accesos Soles</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="group_access_manager" model="res.groups">
+        <field name="name">Administrador de accesos</field>
+        <field name="category_id" ref="module_category_access"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Administra roles, asignaciones y candados.</field>
+    </record>
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('soles_access.group_access_manager'))]"/>
+    </record>
+    <record id="group_stock_reader" model="res.groups">
+        <field name="name">Soles: consulta de existencias y entregas</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Solo lectura. No incluye Inventario / Usuario, así que no permite validar.</field>
+    </record>
+    <record id="group_sales_reader" model="res.groups">
+        <field name="name">Soles: consulta de pedidos</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Solo lectura de pedidos, para Almacén. Los apuntes contables quedan vacíos.</field>
+    </record>
+    <!-- La ficha del contacto lista apuntes contables: se puede abrir, pero sin mostrar ninguno. -->
+    <record id="rule_sales_reader_move_line" model="ir.rule">
+        <field name="name">Soles: consulta de pedidos sin apuntes contables</field>
+        <field name="model_id" ref="account.model_account_move_line"/>
+        <field name="groups" eval="[(4, ref('group_sales_reader'))]"/>
+        <field name="domain_force">[(0, '=', 1)]</field>
+    </record>
+    <record id="rule_sales_reader_order" model="ir.rule">
+        <field name="name">Soles: consulta de todos los pedidos</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="groups" eval="[(4, ref('group_sales_reader'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>
