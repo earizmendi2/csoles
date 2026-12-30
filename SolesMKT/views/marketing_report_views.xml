@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!-- ========================================== -->
+    <!-- VISTA DE LISTA                             -->
+    <!-- ========================================== -->
+
+    <record
+        id="view_soles_marketing_report_list"
+        model="ir.ui.view">
+
+        <field name="name">
+            soles.marketing.report.list
+        </field>
+
+        <field name="model">
+            soles.marketing.report
+        </field>
+
+        <field name="arch" type="xml">
+
+            <list
+                string="Datos de Marketing"
+                create="0"
+                edit="0"
+                delete="0"
+                import="0"
+                export_xlsx="1"
+                default_order="partner_id asc">
+
+                <field
+                    name="currency_id"
+                    column_invisible="True"/>
+
+                <field
+                    name="company_id"
+                    optional="hide"
+                    groups="base.group_multi_company"/>
+
+                <field
+                    name="partner_id"
+                    string="Cliente"/>
+
+                <field
+                    name="customer_origin"
+                    string="Origen"/>
+
+                <field
+                    name="user_id"
+                    string="Vendedor"
+                    widget="many2one_avatar_user"/>
+
+                <field
+                    name="quotation_count"
+                    string="Cotizaciones"
+                    sum="Total de cotizaciones"/>
+
+                <field
+                    name="quotation_amount"
+                    string="Total cotizado"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    sum="Total cotizado"/>
+
+                <field
+                    name="sale_count"
+                    string="Órdenes de venta"
+                    sum="Total de órdenes"/>
+
+                <field
+                    name="sale_amount"
+                    string="Total vendido"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    sum="Total vendido"/>
+
+                <field name="invoice_count" string="Facturas" sum="Facturas"/>
+                <field
+                    name="invoiced_amount"
+                    string="Facturación original"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    sum="Facturación original"/>
+
+                <field name="credit_note_count" string="N.º NC" sum="N.º NC"/>
+                <field
+                    name="credit_note_amount"
+                    string="Notas de crédito"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    decoration-danger="credit_note_amount &gt; 0"
+                    sum="Total notas de crédito"/>
+
+                <field
+                    name="net_invoiced_amount"
+                    string="Facturación neta"
+                    widget="monetary"
+                    options="{'currency_field': 'currency_id'}"
+                    decoration-success="net_invoiced_amount &gt; 0"
+                    decoration-danger="net_invoiced_amount &lt; 0"
+                    sum="Facturación neta"/>
+
+            </list>
+
+        </field>
+
+    </record>
+
+    <!-- ========================================== -->
+    <!-- VISTA DE BÚSQUEDA                          -->
+    <!-- ========================================== -->
+
+    <record
+        id="view_soles_marketing_report_search"
+        model="ir.ui.view">
+
+        <field name="name">
+            soles.marketing.report.search
+        </field>
+
+        <field name="model">
+            soles.marketing.report
+        </field>
+
+        <field name="arch" type="xml">
+
+            <search string="Buscar datos de Marketing">
+
+                <field
+                    name="partner_id"
+                    string="Cliente"/>
+
+                <field
+                    name="user_id"
+                    string="Vendedor"/>
+
+                <field
+                    name="customer_origin"
+                    string="Origen"/>
+
+                <separator/>
+
+                <!-- COTIZACIONES -->
+
+                <filter
+                    name="with_quotations"
+                    string="Con cotizaciones"
+                    domain="[('quotation_count', '&gt;', 0)]"/>
+
+                <filter
+                    name="without_quotations"
+                    string="Sin cotizaciones"
+                    domain="[('quotation_count', '=', 0)]"/>
+
+                <separator/>
+
+                <!-- ÓRDENES DE VENTA -->
+
+                <filter
+                    name="with_sales"
+                    string="Con órdenes de venta"
+                    domain="[('sale_count', '&gt;', 0)]"/>
+
+                <filter
+                    name="without_sales"
+                    string="Sin órdenes de venta"
+                    domain="[('sale_count', '=', 0)]"/>
+
+                <separator/>
+
+                <!-- FACTURACIÓN -->
+
+                <filter
+                    name="with_invoices"
+                    string="Con facturación"
+                    domain="[('invoiced_amount', '&gt;', 0)]"/>
+
+                <filter
+                    name="without_invoices"
+                    string="Sin facturación"
+                    domain="[('invoiced_amount', '=', 0)]"/>
+
+                <separator/>
+
+                <!-- NOTAS DE CRÉDITO -->
+
+                <filter
+                    name="with_credit_notes"
+                    string="Con notas de crédito"
+                    domain="[('credit_note_amount', '&gt;', 0)]"/>
+
+                <filter
+                    name="without_credit_notes"
+                    string="Sin notas de crédito"
+                    domain="[('credit_note_amount', '=', 0)]"/>
+
+                <separator/>
+
+                <!-- VENDEDOR -->
+
+                <filter
+                    name="without_salesperson"
+                    string="Sin vendedor asignado"
+                    domain="[('user_id', '=', False)]"/>
+
+                <separator/>
+
+                <!-- AGRUPACIONES -->
+
+                <group
+                    expand="0"
+                    string="Agrupar por">
+
+                    <filter
+                        name="group_by_salesperson"
+                        string="Vendedor"
+                        context="{'group_by': 'user_id'}"/>
+
+                    <filter
+                        name="group_by_origin"
+                        string="Origen"
+                        context="{'group_by': 'customer_origin'}"/>
+
+                    <filter
+                        name="group_by_company"
+                        string="Compañía"
+                        groups="base.group_multi_company"
+                        context="{'group_by': 'company_id'}"/>
+
+                </group>
+
+            </search>
+
+        </field>
+
+    </record>
+
+    <!-- ========================================== -->
+    <!-- ACCIÓN DE VENTANA                          -->
+    <!-- ========================================== -->
+
+    <record
+        id="action_soles_marketing_report"
+        model="ir.actions.act_window">
+
+        <field name="name">
+            Datos de Marketing
+        </field>
+
+        <field name="res_model">
+            soles.marketing.report
+        </field>
+
+        <field name="view_mode">
+            list,form
+        </field>
+
+        <field
+            name="view_id"
+            ref="view_soles_marketing_report_list"/>
+
+        <field
+            name="search_view_id"
+            ref="view_soles_marketing_report_search"/>
+
+        <field name="target">
+            current
+        </field>
+
+        <field name="context">
+            {
+                'create': False,
+                'edit': False,
+                'delete': False
+            }
+        </field>
+
+        <field name="help" type="html">
+
+            <p class="o_view_nocontent_smiling_face">
+                No se encontraron contactos de Marketing.
+            </p>
+
+            <p>
+                Este reporte muestra los contactos activos
+                cuyo origen del cliente corresponde a MKT.
+            </p>
+
+            <p>
+                Los importes corresponden a documentos
+                en USD con impuestos incluidos.
+            </p>
+
+        </field>
+
+    </record>
+
+
+  <record id="view_mkt_document_list" model="ir.ui.view">
+    <!-- Listado utilizado por los botones de contadores del formulario. -->
+    <field name="name">soles.marketing.document.list</field>
+    <field name="model">soles.marketing.document</field>
+    <field name="arch" type="xml"><list create="0" edit="0" delete="0" limit="40">
+                <field name="reference"/>
+                <field name="date"/>
+                <field name="source"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Total"/>
+
+                <button name="action_open_document" type="object" string="Abrir" icon="fa-external-link"/>
+              </list></field>
+  </record>
+  <record id="view_mkt_form" model="ir.ui.view">
+    <!-- Cada botón envía mkt_tab a action_open_tab para elegir el tipo de documento. -->
+    <field name="name">soles.marketing.report.form</field>
+    <field name="model">soles.marketing.report</field>
+    <field name="arch" type="xml">
+      <form create="0" edit="0" delete="0">
+        <sheet>
+          <div class="oe_button_box" name="button_box">
+          <button name="action_open_tab" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                  context="{'mkt_tab': 'quotation'}">
+            <field name="quotation_count" widget="statinfo" string="Cotizaciones"/>
+          </button>
+          <button name="action_open_tab" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                  context="{'mkt_tab': 'sale'}">
+            <field name="sale_count" widget="statinfo" string="Órdenes de venta"/>
+          </button>
+          <button name="action_open_tab" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                  context="{'mkt_tab': 'invoice'}">
+            <field name="invoice_count" widget="statinfo" string="Facturas"/>
+          </button>
+          <button name="action_open_tab" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                  context="{'mkt_tab': 'credit_note'}">
+            <field name="credit_note_count" widget="statinfo" string="Notas de crédito"/>
+          </button>
+          </div>
+          <h1><field name="partner_id" options="{'no_open': True}"/></h1>
+          <group>
+            <group string="Cliente">
+              <field name="user_id"/><field name="customer_origin"/>
+              <field name="company_id"/><field name="currency_id"/>
+            </group>
+            <group string="Totales en USD con IVA">
+              <field name="quotation_amount"/><field name="sale_amount"/>
+              <field name="invoiced_amount"/><field name="credit_note_amount"/>
+              <field name="net_invoiced_amount" class="fw-bold"/>
+            </group>
+          </group>
+          <notebook>
+          <!-- Las cuatro relaciones consultan el mismo modelo de detalle filtrado. -->
+          <page string="Cotizaciones" name="quotation">
+            <field name="quotation_ids" readonly="1" nolabel="1">
+              <list create="0" edit="0" delete="0" limit="40">
+                <field name="reference"/>
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="order_state"/>
+                <field name="source"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Total"/>
+
+                <button name="action_open_document" type="object" string="Abrir" icon="fa-external-link"/>
+              </list>
+            </field>
+          </page>
+          <page string="Órdenes de venta" name="sale">
+            <field name="sale_ids" readonly="1" nolabel="1">
+              <list create="0" edit="0" delete="0" limit="40">
+                <field name="reference"/>
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="invoice_status"/>
+                <field name="source"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Total"/>
+
+                <button name="action_open_document" type="object" string="Abrir" icon="fa-external-link"/>
+              </list>
+            </field>
+          </page>
+          <page string="Facturas" name="invoice">
+            <field name="invoice_ids" readonly="1" nolabel="1">
+              <list create="0" edit="0" delete="0" limit="40">
+                <field name="reference"/>
+                <field name="date"/>
+                <field name="source"/>
+                <field name="payment_state"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Total"/>
+                <field name="credit" sum="Total NC"/><field name="net" sum="Total neto"/>
+                <button name="action_open_document" type="object" string="Abrir" icon="fa-external-link"/>
+              </list>
+            </field>
+          </page>
+          <page string="Notas de crédito" name="credit_note">
+            <field name="credit_note_ids" readonly="1" nolabel="1">
+              <list create="0" edit="0" delete="0" limit="40">
+                <field name="reference"/>
+                <field name="date"/>
+                <field name="source"/>
+                <field name="reason"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="amount" sum="Total"/>
+
+                <button name="action_open_document" type="object" string="Abrir" icon="fa-external-link"/>
+              </list>
+            </field>
+          </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+</odoo>
