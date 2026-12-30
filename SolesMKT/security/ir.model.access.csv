@@ -1,3 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_soles_marketing_report_user,soles.marketing.report.user,model_soles_marketing_report,SolesMKT.group_marketing_report_user,1,0,0,0
-access_mkt_document,soles.marketing.document,model_soles_marketing_document,SolesMKT.group_marketing_report_user,1,0,0,0
