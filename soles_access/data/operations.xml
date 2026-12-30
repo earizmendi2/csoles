@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="operation_stock_validate" model="soles.access.operation">
+            <field name="code">stock_validate</field>
+            <field name="name">Validar entradas, salidas y traspasos</field>
+            <field name="area">Inventario</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="operation_stock_scrap" model="soles.access.operation">
+            <field name="code">stock_scrap</field>
+            <field name="name">Enviar producto a desecho</field>
+            <field name="area">Inventario</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="operation_stock_adjust" model="soles.access.operation">
+            <field name="code">stock_adjust</field>
+            <field name="name">Ajustar existencias</field>
+            <field name="area">Inventario</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="operation_invoice_customer" model="soles.access.operation">
+            <field name="code">invoice_customer</field>
+            <field name="name">Publicar facturas y notas de crédito de clientes</field>
+            <field name="area">Contabilidad</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="operation_invoice_vendor" model="soles.access.operation">
+            <field name="code">invoice_vendor</field>
+            <field name="name">Publicar facturas de proveedores</field>
+            <field name="area">Contabilidad</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="operation_journal_entry" model="soles.access.operation">
+            <field name="code">journal_entry</field>
+            <field name="name">Publicar asientos contables manuales</field>
+            <field name="area">Contabilidad</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="operation_payment" model="soles.access.operation">
+            <field name="code">payment</field>
+            <field name="name">Registrar pagos y cobros</field>
+            <field name="area">Contabilidad</field>
+            <field name="sequence">70</field>
+        </record>
+        <record id="operation_purchase_confirm" model="soles.access.operation">
+            <field name="code">purchase_confirm</field>
+            <field name="name">Confirmar órdenes de compra</field>
+            <field name="area">Compras</field>
+            <field name="sequence">80</field>
+        </record>
+        <record id="operation_product_cost" model="soles.access.operation">
+            <field name="code">product_cost</field>
+            <field name="name">Cambiar el costo de un producto</field>
+            <field name="area">Productos</field>
+            <field name="sequence">90</field>
+        </record>
+        <record id="operation_partner_credit" model="soles.access.operation">
+            <field name="code">partner_credit</field>
+            <field name="name">Cambiar el límite de crédito</field>
+            <field name="area">Contactos</field>
+            <field name="sequence">100</field>
+        </record>
+        <record id="operation_partner_delete" model="soles.access.operation">
+            <field name="code">partner_delete</field>
+            <field name="name">Borrar contactos</field>
+            <field name="area">Contactos</field>
+            <field name="sequence">110</field>
+        </record>
+        <record id="operation_partner_bank" model="soles.access.operation">
+            <field name="code">partner_bank</field>
+            <field name="name">Cambiar cuentas bancarias de contactos</field>
+            <field name="area">Contactos</field>
+            <field name="sequence">120</field>
+        </record>
+        <record id="conflict_1" model="soles.access.conflict">
+            <field name="name">Factura a clientes y entrega mercancía</field>
+            <field name="operation_a_id" ref="operation_invoice_customer"/>
+            <field name="operation_b_id" ref="operation_stock_validate"/>
+        </record>
+        <record id="conflict_2" model="soles.access.conflict">
+            <field name="name">Factura a clientes y registra cobros</field>
+            <field name="operation_a_id" ref="operation_invoice_customer"/>
+            <field name="operation_b_id" ref="operation_payment"/>
+        </record>
+        <record id="conflict_3" model="soles.access.conflict">
+            <field name="name">Confirma compras y registra pagos</field>
+            <field name="operation_a_id" ref="operation_purchase_confirm"/>
+            <field name="operation_b_id" ref="operation_payment"/>
+        </record>
+        <record id="conflict_4" model="soles.access.conflict">
+            <field name="name">Confirma compras y recibe mercancía</field>
+            <field name="operation_a_id" ref="operation_purchase_confirm"/>
+            <field name="operation_b_id" ref="operation_stock_validate"/>
+        </record>
+        <record id="conflict_5" model="soles.access.conflict">
+            <field name="name">Cambia cuentas bancarias y registra pagos</field>
+            <field name="operation_a_id" ref="operation_partner_bank"/>
+            <field name="operation_b_id" ref="operation_payment"/>
+        </record>
+        <record id="conflict_6" model="soles.access.conflict">
+            <field name="name">Valida movimientos y ajusta existencias</field>
+            <field name="operation_a_id" ref="operation_stock_validate"/>
+            <field name="operation_b_id" ref="operation_stock_adjust"/>
+        </record>
+    </data>
+</odoo>

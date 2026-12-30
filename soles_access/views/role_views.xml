@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_role_list" model="ir.ui.view">
+        <field name="name">soles.access.role.list</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="job_ids" widget="many2many_tags"/>
+                <field name="is_extra"/>
+                <field name="user_count"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_role_form" model="ir.ui.view">
+        <field name="name">soles.access.role.form</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_simulate" type="object" class="oe_highlight" string="Simular"/>
+                    <button name="action_propose_groups" type="object" string="Proponer permisos según el puesto"
+                            invisible="group_ids or not job_ids"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_users" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="user_count" widget="statinfo" string="Usuarios"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name" placeholder="Ej. Compras"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="not note">
+                        <strong>No se encontró en esta base:</strong> <field name="note" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not conflict_text">
+                        <strong>Funciones incompatibles:</strong> <field name="conflict_text" nolabel="1" readonly="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="job_ids" widget="many2many_tags" options="{'no_create': True}" invisible="is_extra"/>
+                            <field name="is_extra"/>
+                        </group>
+                        <group>
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Permisos">
+                            <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </page>
+                        <page string="Acciones críticas">
+                            <field name="operation_ids" widget="many2many_checkboxes"/>
+                        </page>
+                        <page string="Permisos efectivos">
+                            <field name="effective_group_ids" readonly="1">
+                                <list><field name="full_name" string="Permiso"/></list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_access_role" model="ir.actions.act_window">
+        <field name="name">Roles</field>
+        <field name="res_model">soles.access.role</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

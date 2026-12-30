@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_operation_list" model="ir.ui.view">
+        <field name="name">soles.access.operation.list</field>
+        <field name="model">soles.access.operation</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0">
+                <field name="area"/>
+                <field name="name"/>
+                <field name="mode"/>
+                <field name="role_ids" widget="many2many_tags" readonly="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_access_operation" model="ir.actions.act_window">
+        <field name="name">Candados</field>
+        <field name="res_model">soles.access.operation</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_access_conflict_list" model="ir.ui.view">
+        <field name="name">soles.access.conflict.list</field>
+        <field name="model">soles.access.conflict</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="operation_a_id" options="{'no_create': True}"/>
+                <field name="operation_b_id" options="{'no_create': True}"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_access_conflict" model="ir.actions.act_window">
+        <field name="name">Funciones incompatibles</field>
+        <field name="res_model">soles.access.conflict</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="view_access_log_list" model="ir.ui.view">
+        <field name="name">soles.access.log.list</field>
+        <field name="model">soles.access.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="kind == 'blocked'" decoration-warning="kind in ('drift', 'warning')">
+                <field name="date"/>
+                <field name="kind"/>
+                <field name="user_id"/>
+                <field name="author_id"/>
+                <field name="detail"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_log_search" model="ir.ui.view">
+        <field name="name">soles.access.log.search</field>
+        <field name="model">soles.access.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="detail"/>
+                <filter name="blocked" string="Bloqueos" domain="[('kind', '=', 'blocked')]"/>
+                <filter name="drift" string="Correcciones" domain="[('kind', '=', 'drift')]"/>
+                <filter name="warning" string="Avisos" domain="[('kind', '=', 'warning')]"/>
+                <group>
+                    <filter name="by_user" string="Usuario" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_kind" string="Tipo" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_access_log" model="ir.actions.act_window">
+        <field name="name">Bitácora</field>
+        <field name="res_model">soles.access.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_access_snapshot_list" model="ir.ui.view">
+        <field name="name">soles.access.snapshot.list</field>
+        <field name="model">soles.access.snapshot</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="reason"/>
+                <field name="was_managed"/>
+                <button name="action_restore" type="object" string="Restaurar" icon="fa-undo"
+                        confirm="El usuario recuperará los permisos de este respaldo y dejará de estar controlado por rol. ¿Continuar?"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_access_snapshot" model="ir.actions.act_window">
+        <field name="name">Respaldos</field>
+        <field name="res_model">soles.access.snapshot</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_access_suggestion_list" model="ir.ui.view">
+        <field name="name">soles.access.suggestion.list</field>
+        <field name="model">soles.access.suggestion</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="role_id"/>
+                <field name="model_name"/>
+                <field name="user_count"/>
+                <field name="days"/>
+                <field name="group_names"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_access_suggestion" model="ir.actions.act_window">
+        <field name="name">Permisos sin uso</field>
+        <field name="res_model">soles.access.suggestion</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p>Se revisa cada semana. Muestra lo que un rol permite crear y nadie creó.</p>
+        </field>
+    </record>
+</odoo>
