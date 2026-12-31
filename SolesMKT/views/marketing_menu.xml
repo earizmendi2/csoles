@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!-- ========================================== -->
+    <!-- MENÚ DATOS DE MARKETING                    -->
+    <!-- ========================================== -->
+
+    <menuitem
+        id="menu_soles_marketing_report"
+        name="Datos de Marketing"
+        parent="contacts.menu_contacts"
+        action="action_soles_marketing_report"
+        groups="SolesMKT.group_marketing_report_user"
+        sequence="30"/>
+
+</odoo>
