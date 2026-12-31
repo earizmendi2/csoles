@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <function model="soles.access.role" name="_sync_all_read_access"/>
-</odoo>
