@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_exception_list" model="ir.ui.view">
+        <field name="name">soles.access.exception.list</field>
+        <field name="model">soles.access.exception</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not is_current">
+                <field name="user_id"/>
+                <field name="role_id"/>
+                <field name="what"/>
+                <field name="change"/>
+                <field name="reason"/>
+                <field name="date_to"/>
+                <field name="is_current" column_invisible="True"/>
+                <button name="action_end" type="object" string="Terminar" icon="fa-stop" invisible="not is_current"
+                        confirm="La persona vuelve a tener solo lo de su rol. ¿Terminar la excepción?"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_exception_form" model="ir.ui.view">
+        <field name="name">soles.access.exception.form</field>
+        <field name="model">soles.access.exception</field>
+        <field name="arch" type="xml">
+            <form class="o_soles_access">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="level_ids" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="user_id" options="{'no_create': True, 'no_open': True}" readonly="id" force_save="1"
+                                   invisible="context.get('soles_from_user')"/>
+                            <field name="role_id" options="{'no_open': True}" invisible="not role_id or context.get('soles_from_user')"/>
+                            <field name="target"/>
+                            <field name="menu_id" context="{'ir.ui.menu.full_list': True}" options="{'no_create': True, 'no_open': True}"
+                                   invisible="target != 'module'" required="target == 'module'"/>
+                            <field name="model_id" options="{'no_create': True, 'no_open': True}" invisible="target == 'module'"
+                                   required="target in ('element', 'operation', 'scope')" placeholder="Por ejemplo Orden de venta"/>
+                            <field name="element_id" options="{'no_create': True, 'no_open': True}"
+                                   invisible="target != 'element' or not model_id" required="target == 'element'"/>
+                            <field name="operation" invisible="target != 'operation'" required="target == 'operation'"/>
+                            <field name="quick" invisible="target != 'quick'" required="target == 'quick'"/>
+                        </group>
+                        <group>
+                            <field name="mode" widget="selection_badge" invisible="target == 'scope'"/>
+                            <field name="group_id" options="{'no_create': True, 'no_open': True}"
+                                   invisible="target != 'module' or mode == 'deny'"/>
+                            <field name="scope" widget="selection_badge" invisible="target != 'scope'" required="target == 'scope'"/>
+                            <field name="owner_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   invisible="target != 'scope' or scope not in ('own', 'team')" placeholder="El mismo que su rol"/>
+                            <field name="reason" placeholder="Por qué la necesita"/>
+                            <field name="date_to" placeholder="Sin fecha"/>
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="target != 'quick' or model_id">Sin pantalla, vale para todas.</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_access_exception_search" model="ir.ui.view">
+        <field name="name">soles.access.exception.search</field>
+        <field name="model">soles.access.exception</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="what"/>
+                <field name="reason"/>
+                <filter name="current" string="Vigentes" domain="[('is_current', '=', True)]"/>
+                <filter name="no_end" string="Sin fecha de fin" domain="[('is_current', '=', True), ('date_to', '=', False)]"/>
+                <filter name="ended" string="Terminadas" domain="[('is_current', '=', False), ('active', 'in', (True, False))]"/>
+                <group>
+                    <filter name="by_user" string="Usuario" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_what" string="Permiso" context="{'group_by': 'what'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_access_exception" model="ir.actions.act_window">
+        <field name="name">Excepciones</field>
+        <field name="res_model">soles.access.exception</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_current': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sin excepciones</p>
+            <p>Una excepción cambia un permiso a una sola persona. Manda sobre su rol.</p>
+        </field>
+    </record>
+</odoo>

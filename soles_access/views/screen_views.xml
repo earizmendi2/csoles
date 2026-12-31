@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_screen_form" model="ir.ui.view">
+        <field name="name">soles.access.screen.form</field>
+        <field name="model">soles.access.screen</field>
+        <field name="arch" type="xml">
+            <form create="0" class="o_soles_access">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="model_id" readonly="id" force_save="1" options="{'no_create': True, 'no_open': True}"
+                                   placeholder="Escribe el nombre, por ejemplo Orden de venta"/>
+                        </group>
+                        <group><field name="model" invisible="not model_id"/></group>
+                    </group>
+                    <div class="text-muted mb-2" invisible="not model_id">
+                        Lo que dejes sin elegir queda según el rol base. Un segundo clic quita la elección.
+                    </div>
+                    <group invisible="not model_id">
+                        <group string="Qué puede hacer con los registros">
+                            <field name="is_readonly" widget="boolean_toggle" options="{'autosave': False}"/>
+                            <field name="perm_read" widget="selection_badge"/>
+                            <field name="perm_create" widget="selection_badge"/>
+                            <field name="perm_write" widget="selection_badge"/>
+                            <field name="perm_unlink" widget="selection_badge"/>
+                        </group>
+                        <group string="Permisos rápidos">
+                            <field name="quick_cog" widget="selection_badge"/>
+                            <field name="quick_actions" widget="selection_badge"/>
+                            <field name="quick_print" widget="selection_badge"/>
+                            <field name="quick_export" widget="selection_badge"/>
+                            <field name="quick_import" widget="selection_badge"/>
+                            <field name="quick_archive" widget="selection_badge"/>
+                            <field name="quick_duplicate" widget="selection_badge"/>
+                        </group>
+                    </group>
+                    <group invisible="not model_id">
+                        <field name="scope" widget="selection_badge"/>
+                        <field name="owner_ids" widget="many2many_tags" options="{'no_create': True}"
+                               invisible="scope not in ('team', 'own')" required="scope in ('team', 'own')"
+                               placeholder="Elige el dato, por ejemplo Vendedor"/>
+                    </group>
+                    <field name="line_ids" invisible="not model_id" nolabel="1">
+                        <list editable="bottom">
+                            <field name="model_id" column_invisible="True"/>
+                            <field name="element_id" domain="[('model_id', '=', parent.model_id)]"
+                                   options="{'no_create': True, 'no_open': True}" placeholder="Busca por el texto del botón"/>
+                            <field name="kind"/>
+                            <field name="technical" optional="show"/>
+                            <field name="mode" widget="selection_badge"/>
+                        </list>
+                    </field>
+                    <div class="text-muted" invisible="not model_id or not is_readonly">
+                        Está en solo consulta: ningún botón funciona, salvo los que agregues con «Permitir». Los nuevos de Odoo nacen ocultos.
+                    </div>
+                    <div class="text-muted" invisible="not model_id or is_readonly">
+                        Los botones que no agregues se quedan como los tiene Odoo. Los nuevos se verán hasta que los quites.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

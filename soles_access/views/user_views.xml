@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_user_list" model="ir.ui.view">
+        <field name="name">res.users.soles.access.list</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" multi_edit="1" limit="200">
+                <header>
+                    <button name="action_soles_assign" type="object" class="btn-primary" string="Asignar rol"/>
+                </header>
+                <field name="name" readonly="1"/>
+                <field name="login" readonly="1"/>
+                <field name="soles_job"/>
+                <field name="soles_role_id" options="{'no_create': True, 'no_open': True}"/>
+                <field name="soles_exception_count" string="Excepciones"/>
+                <field name="login_date" readonly="1" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_user_form" model="ir.ui.view">
+        <field name="name">res.users.soles.access.form</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" class="o_soles_access">
+                <header>
+                    <button name="action_soles_release" type="object" string="Quitar rol" groups="soles_access.group_access_manager"
+                            invisible="not soles_role_id"
+                            confirm="Conservará sus permisos actuales y se borrarán sus excepciones. ¿Continuar?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" readonly="1"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="login" readonly="1"/>
+                            <field name="soles_job"/>
+                        </group>
+                        <group>
+                            <field name="soles_role_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <separator string="Excepciones"/>
+                    <div class="text-muted" invisible="soles_role_id" groups="soles_access.group_access_manager">Asígnale un rol para poder agregar excepciones.</div>
+                    <field name="soles_exception_ids" readonly="not soles_role_id"
+                           context="{'soles_from_user': True, 'form_view_ref': 'soles_access.view_access_exception_form'}">
+                        <list decoration-muted="not is_current">
+                            <field name="what"/>
+                            <field name="change"/>
+                            <field name="reason"/>
+                            <field name="date_to"/>
+                            <field name="is_current" column_invisible="True"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_access_user_search" model="ir.ui.view">
+        <field name="name">res.users.soles.access.search</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('login', 'ilike', self)]"/>
+                <field name="soles_job"/>
+                <field name="soles_role_id"/>
+                <filter name="pending" string="Sin rol" domain="[('soles_role_id', '=', False)]"/>
+                <filter name="managed" string="Con rol" domain="[('soles_role_id', '!=', False)]"/>
+                <group>
+                    <filter name="by_role" string="Rol" context="{'group_by': 'soles_role_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_access_users" model="ir.actions.act_window">
+        <field name="name">Usuarios</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('share', '=', False)]</field>
+        <field name="search_view_id" ref="view_access_user_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_access_user_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_access_user_form')})]"/>
+    </record>
+</odoo>

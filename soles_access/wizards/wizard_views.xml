@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_screen_open" model="ir.ui.view">
+        <field name="name">soles.access.screen.open.form</field>
+        <field name="model">soles.access.screen.open</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="model_id" readonly="1" force_save="1" options="{'no_open': True}"/>
+                    <field name="role_id" options="{'no_create': True, 'no_open': True}"/>
+                </group>
+                <footer>
+                    <button name="action_open" type="object" class="btn-primary" string="Configurar"/>
+                    <button special="cancel" class="btn-secondary" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_access_user_picker" model="ir.ui.view">
+        <field name="name">res.users.soles.access.picker</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0" limit="200">
+                <field name="name"/>
+                <field name="login"/>
+                <field name="soles_job"/>
+                <field name="soles_role_id"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_assign_form" model="ir.ui.view">
+        <field name="name">soles.access.assign.form</field>
+        <field name="model">soles.access.assign</field>
+        <field name="arch" type="xml">
+            <form string="Asignar rol">
+                <group>
+                    <field name="by_job" widget="radio" options="{'horizontal': true}"/>
+                    <field name="role_id" options="{'no_create': True, 'no_open': True}"
+                           invisible="by_job == 'job'" required="by_job == 'role'"/>
+                    <field name="user_ids" widget="many2many_tags" options="{'no_create': True}"
+                           context="{'list_view_ref': 'soles_access.view_access_user_picker', 'search_view_ref': 'soles_access.view_access_user_search'}"/>
+                    <field name="summary" invisible="not summary"/>
+                </group>
+                <div class="text-muted">Se aplica al momento y reemplaza los permisos actuales. Se guarda un respaldo de cada usuario.</div>
+                <footer>
+                    <button name="action_apply" type="object" class="btn-primary" string="Asignar"/>
+                    <button special="cancel" class="btn-secondary" string="Cancelar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_access_assign_by_job" model="ir.actions.server">
+        <field name="name">Asignar por puesto</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_soles_assign_by_job()</field>
+    </record>
+</odoo>

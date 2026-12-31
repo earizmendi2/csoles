@@ -1,0 +1,16 @@
+// Permitir en verde y Quitar en naranja, los colores de Soles.
+.o_soles_access {
+    .o_field_selection_badge {
+        > div { margin-bottom: 0 !important; }
+        .o_selection_badge { margin-bottom: 0 !important; padding: 2px 12px; }
+        .o_selection_badge.active[value='"allow"'],
+        .o_selection_badge.active[value='"all"'],
+        .o_selection_badge.active[value='"team"'],
+        .o_selection_badge.active[value='"own"'] {
+            background-color: #0F5132; border-color: #0F5132; color: #FFFFFF;
+        }
+        .o_selection_badge.active[value='"deny"'] {
+            background-color: #F3A012; border-color: #F3A012; color: #142E22;
+        }
+    }
+}

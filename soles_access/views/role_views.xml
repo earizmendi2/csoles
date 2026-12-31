@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_role_list" model="ir.ui.view">
+        <field name="name">soles.access.role.list</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="job_ids" widget="many2many_tags" optional="show"/>
+                <field name="user_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_role_search" model="ir.ui.view">
+        <field name="name">soles.access.role.search</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="job_ids"/>
+                <filter name="archived" string="Archivados" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_access_role_form" model="ir.ui.view">
+        <field name="name">soles.access.role.form</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <form class="o_soles_access">
+                <header>
+                    <button name="action_assign" type="object" class="oe_highlight" string="Asignar usuarios" invisible="not id"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="code" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Ej. Ventas"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="parent_id" options="{'no_create': True}" invisible="code == 'basico'"/>
+                            <field name="description"/>
+                        </group>
+                        <group><field name="user_count" string="Usuarios"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Permisos" name="permissions">
+                            <div class="text-muted mb-3" invisible="code == 'basico'">
+                                Este rol ya tiene todo lo de su rol base. Agrega solo lo que cambia. Manda lo más específico: módulo, permiso rápido, pantalla y botón.
+                            </div>
+                            <separator string="Módulos"/>
+                            <field name="module_ids">
+                                <list editable="bottom">
+                                    <field name="level_ids" column_invisible="True"/>
+                                    <field name="menu_id" context="{'ir.ui.menu.full_list': True}" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="mode" widget="selection_badge"/>
+                                    <field name="group_id" options="{'no_create': True, 'no_open': True}" readonly="mode == 'deny'" force_save="1"/>
+                                </list>
+                            </field>
+                            <separator string="Pantallas"/>
+                            <field name="screen_ids" context="{'form_view_ref': 'soles_access.view_access_screen_form'}">
+                                <list>
+                                    <field name="model_id"/>
+                                    <field name="allowed_text"/>
+                                    <field name="denied_text"/>
+                                    <field name="scope"/>
+                                </list>
+                            </field>
+                            <group string="Permisos rápidos en todas las pantallas">
+                                <group>
+                                    <field name="quick_cog" widget="selection_badge"/>
+                                    <field name="quick_actions" widget="selection_badge"/>
+                                    <field name="quick_print" widget="selection_badge"/>
+                                    <field name="quick_export" widget="selection_badge"/>
+                                </group>
+                                <group>
+                                    <field name="quick_import" widget="selection_badge"/>
+                                    <field name="quick_archive" widget="selection_badge"/>
+                                    <field name="quick_duplicate" widget="selection_badge"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Usuarios" name="users">
+                            <div class="text-muted mb-2">
+                                Agrega uno o varios: el rol se aplica al guardar. Quien se quite de aquí queda con «Acceso básico».
+                            </div>
+                            <field name="user_ids" domain="[('share', '=', False)]"
+                                   context="{'list_view_ref': 'soles_access.view_access_user_picker', 'search_view_ref': 'soles_access.view_access_user_search', 'form_view_ref': 'soles_access.view_access_user_form'}">
+                                <list create="0" edit="0">
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                    <field name="soles_job"/>
+                                    <field name="soles_exception_count" string="Excepciones"/>
+                                    <field name="login_date"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="job_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                        </page>
+                        <page string="Permisos de Odoo" name="groups">
+                            <group>
+                                <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="inherited_group_ids" widget="many2many_tags" invisible="not inherited_group_ids"/>
+                            </group>
+                            <field name="effective_group_ids" readonly="1">
+                                <list><field name="full_name" string="Permisos que resultan"/></list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_access_role" model="ir.actions.act_window">
+        <field name="name">Roles</field>
+        <field name="res_model">soles.access.role</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_soles_role,soles.access.role,model_soles_access_role,soles_access.group_access_manager,1,1,1,1
+access_soles_module,soles.access.module,model_soles_access_module,soles_access.group_access_manager,1,1,1,1
+access_soles_screen,soles.access.screen,model_soles_access_screen,soles_access.group_access_manager,1,1,1,1
+access_soles_permission,soles.access.permission,model_soles_access_permission,soles_access.group_access_manager,1,1,1,1
+access_soles_exception,soles.access.exception,model_soles_access_exception,soles_access.group_access_manager,1,1,1,1
+access_soles_element,soles.access.element,model_soles_access_element,soles_access.group_access_manager,1,0,0,0
+access_soles_owner,soles.access.owner,model_soles_access_owner,soles_access.group_access_manager,1,0,0,0
+access_soles_log,soles.access.log,model_soles_access_log,soles_access.group_access_manager,1,0,0,0
+access_soles_snapshot,soles.access.snapshot,model_soles_access_snapshot,soles_access.group_access_manager,1,0,0,0
+access_soles_group_backup,soles.access.group.backup,model_soles_access_group_backup,soles_access.group_access_manager,1,0,0,0
+access_soles_screen_open,soles.access.screen.open,model_soles_access_screen_open,soles_access.group_access_manager,1,1,1,1
+access_soles_assign,soles.access.assign,model_soles_access_assign,soles_access.group_access_manager,1,1,1,1
+access_soles_read_ir_model_access,soles lectura ir_model_access,base.model_ir_model_access,soles_access.group_access_manager,1,0,0,0
+access_soles_read_ir_rule,soles lectura ir_rule,base.model_ir_rule,soles_access.group_access_manager,1,0,0,0
+access_soles_read_ir_ui_menu,soles lectura ir_ui_menu,base.model_ir_ui_menu,soles_access.group_access_manager,1,0,0,0
+access_soles_read_ir_model,soles lectura ir_model,base.model_ir_model,soles_access.group_access_manager,1,0,0,0
