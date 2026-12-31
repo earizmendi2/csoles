@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_role_list" model="ir.ui.view">
+        <field name="name">soles.access.role.list</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="job_ids" widget="many2many_tags"/>
+                <field name="is_extra"/>
+                <field name="user_count"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_role_form" model="ir.ui.view">
+        <field name="name">soles.access.role.form</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_assign" type="object" class="oe_highlight" string="Asignar usuarios" invisible="not id"/>
+                    <button name="action_propose_groups" type="object" string="Proponer permisos según el puesto"
+                            invisible="group_ids or not job_ids or is_extra"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Ej. Compras"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="not note">
+                        <strong>No se encontró en esta base:</strong> <field name="note" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not conflict_text">
+                        <strong>Funciones incompatibles:</strong> <field name="conflict_text" nolabel="1" readonly="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="job_ids" widget="many2many_tags" options="{'no_create': True}" invisible="is_extra"/>
+                            <field name="is_extra"/>
+                        </group>
+                        <group>
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Pantallas y botones" name="screens">
+                            <div class="text-muted mb-2" invisible="is_extra">
+                                Agrega una línea por pantalla y elige sus botones de la lista. Lo que no agregues queda según los permisos del rol.
+                            </div>
+                            <div class="text-muted mb-2" invisible="not is_extra">
+                                Un complemento solo suma: elige los botones que devuelve a quien lo tenga.
+                            </div>
+                            <field name="screen_ids" context="{'form_view_ref': 'soles_access.view_access_screen_form'}">
+                                <list editable="bottom" open_form_view="True">
+                                    <field name="is_extra" column_invisible="True"/>
+                                    <field name="model_id" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="mode" column_invisible="parent.is_extra"/>
+                                    <field name="hide_element_ids" widget="many2many_tags" options="{'no_create': True}"
+                                           domain="[('model_id', '=', model_id)]" column_invisible="parent.is_extra"
+                                           readonly="mode == 'readonly'"/>
+                                    <field name="allow_element_ids" widget="many2many_tags" options="{'no_create': True}"
+                                           domain="[('model_id', '=', model_id)]"/>
+                                    <field name="deny_print" widget="boolean_toggle" optional="hide"/>
+                                    <field name="deny_export" widget="boolean_toggle" optional="hide"/>
+                                    <field name="deny_import" widget="boolean_toggle" optional="hide"/>
+                                    <field name="deny_cog" widget="boolean_toggle" optional="hide"/>
+                                    <field name="deny_actions" widget="boolean_toggle" optional="hide"/>
+                                </list>
+                            </field>
+                            <group string="Permisos rápidos en todas las pantallas">
+                                <group>
+                                    <field name="can_print" widget="boolean_toggle"/>
+                                    <field name="can_export" widget="boolean_toggle"/>
+                                    <field name="can_import" widget="boolean_toggle"/>
+                                    <field name="can_cog" widget="boolean_toggle"/>
+                                </group>
+                                <group>
+                                    <field name="can_actions" widget="boolean_toggle"/>
+                                    <field name="can_archive" widget="boolean_toggle"/>
+                                    <field name="can_duplicate" widget="boolean_toggle"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Usuarios" name="users">
+                            <div class="text-muted mb-2">
+                                Agrega uno o varios: el rol se aplica al guardar. Quien se quite de aquí queda con «Acceso básico».
+                            </div>
+                            <field name="user_ids" domain="[('share', '=', False)]"
+                                   context="{'list_view_ref': 'soles_access.view_access_user_picker', 'search_view_ref': 'soles_access.view_access_user_search', 'form_view_ref': 'soles_access.view_access_user_form'}">
+                                <list create="0" edit="0">
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                    <field name="soles_job"/>
+                                    <field name="login_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Módulos y grupos" name="groups">
+                            <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="effective_group_ids" readonly="1">
+                                <list><field name="full_name" string="Permisos que resultan"/></list>
+                            </field>
+                        </page>
+                        <page string="Acciones críticas" name="operations">
+                            <div class="text-muted mb-2">
+                                Se revisan en el servidor por cualquier vía. Permitir el botón en «Pantallas y botones» también las autoriza.
+                            </div>
+                            <field name="operation_ids" widget="many2many_checkboxes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_access_role" model="ir.actions.act_window">
+        <field name="name">Roles</field>
+        <field name="res_model">soles.access.role</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

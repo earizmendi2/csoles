@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="soles_access.ConfigItem">
+        <DropdownItem class="'o_soles_access_config'" onSelected.bind="open">
+            <i class="fa fa-fw fa-lock me-1"/>Configurar por rol
+        </DropdownItem>
+    </t>
+</templates>

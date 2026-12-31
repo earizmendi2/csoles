@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_settings" model="ir.ui.view">
+        <field name="name">res.config.settings.soles.access</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Accesos Soles" name="soles_access" groups="base.group_system">
+                    <block title="Usuarios nuevos">
+                        <setting help="El usuario recibe el rol de su puesto al ligarlo con su empleado. Enciéndelo cuando todos los puestos tengan rol.">
+                            <field name="soles_access_auto_new_users"/>
+                        </setting>
+                        <setting string="Plantilla de usuario nuevo" help="Quita los permisos que hoy hereda todo usuario nuevo. Guarda un respaldo.">
+                            <button name="action_soles_clean_template" type="object" class="btn-secondary" string="Limpiar plantilla"
+                                    confirm="Los usuarios nuevos nacerán solo con acceso básico. ¿Continuar?"/>
+                        </setting>
+                    </block>
+                    <block title="Revisión de uso">
+                        <setting help="Periodo para detectar permisos que nadie usa.">
+                            <field name="soles_access_usage_days"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>
