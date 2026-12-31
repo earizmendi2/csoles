@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_role_list" model="ir.ui.view">
+        <field name="name">soles.access.role.list</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="job_ids" widget="many2many_tags" optional="show"/>
+                <field name="user_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_role_search" model="ir.ui.view">
+        <field name="name">soles.access.role.search</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="parent_id"/>
+                <field name="job_ids"/>
+                <filter name="archived" string="Archivados" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_access_role_form" model="ir.ui.view">
+        <field name="name">soles.access.role.form</field>
+        <field name="model">soles.access.role</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_assign" type="object" class="oe_highlight" string="Asignar usuarios" invisible="not id"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="code" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Ej. Ventas"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="parent_id" options="{'no_create': True}" invisible="code == 'basico'"/>
+                            <field name="description"/>
+                        </group>
+                        <group><field name="user_count" string="Usuarios"/></group>
+                    </group>
+                    <notebook>
+                        <page string="Módulos" name="modules">
+                            <div class="text-muted mb-2">«Con acceso» da el módulo completo. Después oculta menús y bloquea botones en las otras pestañas.</div>
+                            <field name="root_module_ids">
+                                <list editable="bottom">
+                                    <field name="menu_id" domain="[('parent_id', '=', False)]" context="{'ir.ui.menu.full_list': True}" options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="mode"/>
+                                    <field name="gives"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Menús ocultos" name="menus">
+                            <div class="text-muted mb-2">Puedes agregar varios a la vez. Ocultar un menú también oculta los que tiene adentro: basta con «Configuración» para quitarla completa.</div>
+                            <field name="hidden_menu_ids" domain="[('parent_id', '!=', False)]" context="{'ir.ui.menu.full_list': True, 'list_view_ref': 'soles_access.view_access_menu_picker', 'search_view_ref': 'soles_access.view_access_menu_search'}">
+                                <list create="0" edit="0"><field name="complete_name" string="Menú"/></list>
+                            </field>
+                        </page>
+                        <page string="Botones bloqueados" name="buttons">
+                            <div class="text-muted mb-2">Se quitan de la pantalla y su método queda bloqueado. En «Agregar una línea» busca por botón, pantalla o método, por ejemplo sale.order.action_confirm, y marca varios. Si no aparece, usa «Nuevo» para escribir el objeto y el método.</div>
+                            <field name="blocked_element_ids" context="{'list_view_ref': 'soles_access.view_access_element_list', 'form_view_ref': 'soles_access.view_access_element_form', 'search_view_ref': 'soles_access.view_access_element_search'}">
+                                <list edit="0"><field name="model_id"/><field name="name"/><field name="object_method"/><field name="kind"/></list>
+                            </field>
+                            <separator string="Botones permitidos"/>
+                            <div class="text-muted mb-2">Solo para los que quita otra regla: una pantalla de solo consulta, el rol base o un grupo de Odoo.</div>
+                            <field name="allowed_element_ids" context="{'list_view_ref': 'soles_access.view_access_element_list', 'form_view_ref': 'soles_access.view_access_element_form', 'search_view_ref': 'soles_access.view_access_element_search'}">
+                                <list edit="0"><field name="model_id"/><field name="name"/><field name="object_method"/><field name="kind"/></list>
+                            </field>
+                        </page>
+                        <page string="Pantallas" name="screens">
+                            <div class="text-muted mb-2">Para dejar una pantalla en solo consulta, quitar crear, editar o borrar, o limitar qué registros ve.</div>
+                            <field name="screen_ids" context="{'form_view_ref': 'soles_access.view_access_screen_form'}">
+                                <list>
+                                    <field name="model_id"/>
+                                    <field name="scope"/>
+                                    <field name="allowed_text"/>
+                                    <field name="denied_text"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Permisos rápidos" name="quick">
+                            <div class="text-muted mb-2">Valen en todas las pantallas. Lo que dejes sin elegir queda según el rol base.</div>
+                            <group>
+                                <group>
+                                    <field name="quick_cog" widget="selection_badge"/>
+                                    <field name="quick_actions" widget="selection_badge"/>
+                                    <field name="quick_print" widget="selection_badge"/>
+                                    <field name="quick_export" widget="selection_badge"/>
+                                </group>
+                                <group>
+                                    <field name="quick_import" widget="selection_badge"/>
+                                    <field name="quick_archive" widget="selection_badge"/>
+                                    <field name="quick_duplicate" widget="selection_badge"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Usuarios" name="users">
+                            <div class="text-muted mb-2">
+                                Agrega uno o varios: el rol se aplica al guardar. Quien se quite de aquí queda con «Acceso básico».
+                            </div>
+                            <field name="user_ids" domain="[('share', '=', False)]"
+                                   context="{'list_view_ref': 'soles_access.view_access_user_picker', 'search_view_ref': 'soles_access.view_access_user_search', 'form_view_ref': 'soles_access.view_access_user_form'}">
+                                <list create="0" edit="0">
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                    <field name="soles_job"/>
+                                    <field name="soles_exception_count" string="Excepciones"/>
+                                    <field name="login_date"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="job_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            </group>
+                        </page>
+                        <page string="Otros permisos de Odoo" name="groups">
+                            <group>
+                                <field name="group_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                                <field name="inherited_group_ids" widget="many2many_tags" invisible="not inherited_group_ids"/>
+                            </group>
+                            <field name="effective_group_ids" readonly="1">
+                                <list><field name="full_name" string="Permisos que resultan"/></list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_access_role" model="ir.actions.act_window">
+        <field name="name">Roles</field>
+        <field name="res_model">soles.access.role</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

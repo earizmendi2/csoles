@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_log_list" model="ir.ui.view">
+        <field name="name">soles.access.log.list</field>
+        <field name="model">soles.access.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="kind == 'blocked'" decoration-warning="kind in ('drift', 'warning')">
+                <field name="date"/>
+                <field name="kind"/>
+                <field name="user_id"/>
+                <field name="author_id"/>
+                <field name="detail"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_log_search" model="ir.ui.view">
+        <field name="name">soles.access.log.search</field>
+        <field name="model">soles.access.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="detail"/>
+                <filter name="blocked" string="Bloqueos" domain="[('kind', '=', 'blocked')]"/>
+                <filter name="drift" string="Correcciones" domain="[('kind', '=', 'drift')]"/>
+                <filter name="warning" string="Avisos" domain="[('kind', '=', 'warning')]"/>
+                <group>
+                    <filter name="by_user" string="Usuario" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_kind" string="Tipo" context="{'group_by': 'kind'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_access_log" model="ir.actions.act_window">
+        <field name="name">Bitácora</field>
+        <field name="res_model">soles.access.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_access_snapshot_list" model="ir.ui.view">
+        <field name="name">soles.access.snapshot.list</field>
+        <field name="model">soles.access.snapshot</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="reason"/>
+                <field name="role_id"/>
+                <button name="action_restore" type="object" string="Restaurar" icon="fa-undo"
+                        confirm="El usuario recuperará el rol y los permisos de este respaldo. ¿Continuar?"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_access_snapshot" model="ir.actions.act_window">
+        <field name="name">Respaldos de usuarios</field>
+        <field name="res_model">soles.access.snapshot</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_access_group_backup_list" model="ir.ui.view">
+        <field name="name">soles.access.group.backup.list</field>
+        <field name="model">soles.access.group.backup</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="group_id"/>
+                <field name="author_id"/>
+                <field name="reason"/>
+                <button name="action_restore" type="object" string="Restaurar" icon="fa-undo"
+                        confirm="El grupo recuperará los accesos y usuarios de este respaldo. ¿Continuar?"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_access_group_backup" model="ir.actions.act_window">
+        <field name="name">Respaldos de grupos</field>
+        <field name="res_model">soles.access.group.backup</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

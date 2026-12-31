@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_access_element_list" model="ir.ui.view">
+        <field name="name">soles.access.element.list</field>
+        <field name="model">soles.access.element</field>
+        <field name="arch" type="xml">
+            <list edit="0" delete="0" limit="200">
+                <field name="model_id"/>
+                <field name="name"/>
+                <field name="object_method"/>
+                <field name="kind"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_access_element_form" model="ir.ui.view">
+        <field name="name">soles.access.element.form</field>
+        <field name="model">soles.access.element</field>
+        <field name="arch" type="xml">
+            <form string="Método" edit="0">
+                <sheet>
+                    <group>
+                        <field name="model_id" string="Objeto" options="{'no_create': True, 'no_open': True}" placeholder="Orden de venta o sale.order"/>
+                        <field name="technical" string="Método" placeholder="action_confirm"/>
+                        <field name="name" invisible="not id"/>
+                        <field name="kind" invisible="not id" required="0"/>
+                    </group>
+                    <div class="text-muted" invisible="id">Úsalo cuando el botón no aparezca en la lista. El método debe existir en el objeto.</div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_access_element_search" model="ir.ui.view">
+        <field name="name">soles.access.element.search</field>
+        <field name="model">soles.access.element</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Botón, pantalla o método" filter_domain="['|', '|', ('name', 'ilike', self), ('model_id', 'ilike', self), ('object_method', 'ilike', self)]"/>
+                <field name="model_id" string="Pantalla"/>
+                <field name="object_method"/>
+                <filter name="buttons" string="Botones" domain="[('kind', '=', 'button')]"/>
+                <filter name="actions" string="Acciones del engrane" domain="[('kind', '=', 'action')]"/>
+                <filter name="reports" string="Imprimir" domain="[('kind', '=', 'report')]"/>
+                <group><filter name="by_model" string="Pantalla" context="{'group_by': 'model_id'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="view_access_menu_picker" model="ir.ui.view">
+        <field name="name">ir.ui.menu.soles.access.picker</field>
+        <field name="model">ir.ui.menu</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" limit="200"><field name="complete_name" string="Menú"/></list>
+        </field>
+    </record>
+    <record id="view_access_menu_search" model="ir.ui.view">
+        <field name="name">ir.ui.menu.soles.access.search</field>
+        <field name="model">ir.ui.menu</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Menú o módulo" filter_domain="['|', '|', '|', ('name', 'ilike', self), ('parent_id.name', 'ilike', self), ('parent_id.parent_id.name', 'ilike', self), ('parent_id.parent_id.parent_id.name', 'ilike', self)]"/>
+                <filter name="folders" string="Solo carpetas" domain="[('child_id', '!=', False)]"/>
+            </search>
+        </field>
+    </record>
+</odoo>
