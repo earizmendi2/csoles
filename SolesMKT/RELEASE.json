@@ -1,0 +1,15 @@
+{
+  "version": "18.0.1.2.3",
+  "files": {
+    "__init__.py": "efa133bff057ad3b3a0de0145052cc2f2d73b30adbbf2ff8bfb1b0b8032450f3",
+    "__manifest__.py": "344ef528c3a4bbd31114e593d8bf5d26fb9f9796ebe8d0dfd405758206a46dfd",
+    "models/__init__.py": "d0fdb2f77683c5994a11532d0269feaab9fd87f7c93b935162ec993b98cab8ab",
+    "models/crm_lead.py": "04fc8cb15a299d0ec22b874c1f98db218b3d584680c7a873dd8b597f0b8105fd",
+    "models/marketing_report.py": "7ea40b869084a5ea97a85937769cf84d6d53561ee3a8a94678defdcdb93d9414",
+    "models/res_partner.py": "cfc9c57e706fb57036b4b77068f8879338e4a8c3223b5dd2be7ed272ca03e60f",
+    "security/marketing_security.xml": "063eaaa1f814d4a6c041579d43ba76745f58f39555fd81fd4d7006e5572f4f8f",
+    "security/ir.model.access.csv": "b251ca1285274359dcda7a16dffd23c1da928f8b74530fb0250e7cd42982fccd",
+    "views/marketing_report_views.xml": "4e5e67feae70f27c58787fe0297c0c924c35fa2ff60dd14a2995760551d7d676",
+    "views/marketing_menu.xml": "ae685e6237eb7a69d0b30b5ee2f817d32d8806098f2ac670383c3a92aabdaf91"
+  }
+}
